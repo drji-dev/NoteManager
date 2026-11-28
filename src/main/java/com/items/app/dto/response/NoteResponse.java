@@ -2,9 +2,6 @@ package com.items.app.dto.response;
 
 import java.time.LocalDateTime;
 
-import com.items.app.model.Item.ItemType;
-import com.items.app.model.Item.Priority;
-
 import lombok.Data;
 
 @Data
@@ -18,6 +15,4 @@ public class ItemResponse {
     private String tagName;
     private String tagColor;
     private Boolean isFavorite;
-    private ItemType type;
-    private Priority priority;
 }

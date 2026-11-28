@@ -44,11 +44,9 @@ REST API на Java Spring Boot и PostgreSQL для создания, орган
 ```bash
 git clone https://github.com/drji-dev/Note-Task-Manager.git
 cd Note-Task-Manager
-./mvnw clean package -DskipTests
-docker-compose up --build
 ```
 
-    Создайте файл .env в корне проекта:
+Создайте файл .env в корне проекта:
 ```env
 DOCKER_DB_URL=your_DB_url
 DOCKER_DB_NAME=your_DB_name
@@ -56,6 +54,11 @@ DOCKER_DB_USERNAME=your_DB_username
 DOCKER_DB_PASSWORD=your_DB_password
 JWT_SECRET=your_secret_key
 JWT_LIFE_TIME=86400000 # 1 day
+```
+
+```bash
+./mvnw clean package -DskipTests
+docker-compose up --build
 ```
 
 Приложение будет доступно по адресу: http://localhost:8080
@@ -67,7 +70,7 @@ JWT_LIFE_TIME=86400000 # 1 day
 - PostgreSQL 18
 
 
-        Создайте файл .env в корне проекта или добавте к существующему:
+Создайте файл .env в корне проекта или добавте к существующему:
 ```env
 LOCAL_DB_URL=your_DB_url
 DB_USERNAME=your_DB_username
@@ -76,14 +79,14 @@ JWT_SECRET=your_secret_key
 JWT_LIFE_TIME=86400000 #1 day
 ```
 
-    Создайте базу данных PostgreSQL:
+Создайте базу данных PostgreSQL:
 
 ```sql
 CREATE DATABASE your_db_name;
 CREATE USER your_username WITH
 GRANT ALL PRIVILEGES ON DATABASE
 ```
-    Запустите приложение:
+Запустите приложение:
 
 ```bash
 ./mvnw spring-boot:run

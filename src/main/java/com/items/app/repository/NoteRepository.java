@@ -8,28 +8,24 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import com.items.app.model.Item;
-import com.items.app.model.Item.ItemType;
+import com.items.app.model.Note;
 
 @Repository
-public interface ItemRepository extends JpaRepository<Item, Long> {
+public interface NoteRepository extends JpaRepository<Note, Long> {
 
-    Optional<Item> findByIdAndUserId(Long id, Long userId);
+    Optional<Note> findByIdAndUserId(Long id, Long userId);
 
-    List<Item> findByUserIdOrderByUpdatedAtDesc(Long userId);
+    List<Note> findByUserIdOrderByUpdatedAtDesc(Long userId);
 
     void deleteByIdAndUserId(Long id, Long userId);
 
-    @Query("SELECT i FROM Item i WHERE i.type = :type AND i.user.id = :userId ORDER BY i.updatedAt DESC")
-    List<Item> findByTypeAndUserId(@Param("type") ItemType type, @Param("userId") Long userId);
-
     @Query("SELECT i FROM Item i WHERE i.tagName = :tagName AND i.user.id = :userId ORDER BY i.updatedAt DESC")
-    List<Item> findByTagNameAndUserId(@Param("tagName") String tagName, @Param("userId") Long userId);
+    List<Note> findByTagNameAndUserId(@Param("tagName") String tagName, @Param("userId") Long userId);
 
     @Query("SELECT i FROM Item i WHERE i.isFavorite = true AND i.user.id = :userId ORDER BY i.updatedAt DESC")
-    List<Item> findFavoriteItemsAndUserId(@Param("userId") Long userId);
+    List<Note> findFavoriteItemsAndUserId(@Param("userId") Long userId);
 
     @Query("SELECT i FROM Item i WHERE i.user.id = :userId AND LOWER(i.title) LIKE LOWER(CONCAT('%', :query, '%')) " +
             "OR LOWER(i.content) LIKE LOWER(CONCAT('%', :query, '%')) ORDER BY i.updatedAt DESC")
-    List<Item> findByQueryAndUserId(@Param("query") String query, @Param("userId") Long userId);
+    List<Note> findByQueryAndUserId(@Param("query") String query, @Param("userId") Long userId);
 }

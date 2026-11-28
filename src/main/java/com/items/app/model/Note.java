@@ -11,7 +11,7 @@ import org.hibernate.annotations.DynamicUpdate;
 @Entity
 @Table(name = "item")
 @DynamicUpdate
-public class Item {
+public class Note {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -29,11 +29,7 @@ public class Item {
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
-
-    private ItemType type;
-
-    private Priority priority;
-
+    
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
@@ -44,12 +40,4 @@ public class Item {
 
     @Column(name = "is_favorite", nullable = false)
     private Boolean isFavorite = false;
-
-    public enum ItemType {
-        NOTE, TASK
-    }
-
-    public enum Priority {
-        LOW, MEDIUM, HIGH
-    }
 }

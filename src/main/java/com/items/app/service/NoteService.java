@@ -6,12 +6,11 @@ import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.items.app.dto.request.ItemRequest;
-import com.items.app.model.Item;
+import com.items.app.dto.request.NoteRequest;
+import com.items.app.model.Note;
 import com.items.app.model.Tag;
 import com.items.app.model.User;
-import com.items.app.model.Item.ItemType;
-import com.items.app.repository.ItemRepository;
+import com.items.app.repository.NoteRepository;
 import com.items.app.repository.UserRepository;
 import com.items.app.security.services.UserDetailsImpl;
 
@@ -22,21 +21,21 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 @Transactional
-public class ItemService {
+public class NoteService {
 
-    private final ItemRepository itemRepository;
+    private final NoteRepository itemRepository;
 
     private final UserRepository userRepository;
 
     private final TagService tagService;
 
-    public Optional<Item> getItemById(Long id) {
+    public Optional<Note> getItemById(Long id) {
         return itemRepository.findByIdAndUserId(id, getUserId());
     }
 
-    public Item createItem(ItemRequest request) {
+    public Note createItem(NoteRequest request) {
 
-        Item item = new Item();
+        Note item = new Note();
         User user = userRepository.findById(getUserId())
                 .orElseThrow(() -> new RuntimeException("User not found"));
 
@@ -52,18 +51,11 @@ public class ItemService {
         item.setCreatedAt(LocalDateTime.now());
         item.setUpdatedAt(LocalDateTime.now());
 
-        if (request.getType() != null) {
-            item.setType(request.getType());
-            if (request.getType() == ItemType.TASK) {
-                item.setPriority(request.getPriority());
-            }
-        }
-
         return itemRepository.save(item);
     }
 
-    public Item updateItem(Long itemId, ItemRequest request) {
-        Item item = itemRepository.findByIdAndUserId(itemId, getUserId())
+    public Note updateItem(Long itemId, NoteRequest request) {
+        Note item = itemRepository.findByIdAndUserId(itemId, getUserId())
                 .orElseThrow(() -> new RuntimeException("Item not found"));
 
         if (request.getTagName() != null && !request.getTagName().isBlank()) {
@@ -84,13 +76,6 @@ public class ItemService {
         item.setContent(request.getContent());
         item.setUpdatedAt(LocalDateTime.now());
 
-        if (request.getType() != null) {
-            item.setType(request.getType());
-            if (request.getType() == ItemType.TASK) {
-                item.setPriority(request.getPriority());
-            }
-        }
-
         return itemRepository.save(item);
     }
 
@@ -98,29 +83,26 @@ public class ItemService {
         itemRepository.deleteByIdAndUserId(id, getUserId());
     }
 
-    public List<Item> getFavoriteItems() {
+    public List<Note> getFavoriteItems() {
         return itemRepository.findFavoriteItemsAndUserId(getUserId());
     }
 
-    public Item toggleFavorite(Long id) {
-        Optional<Item> optionalNote = itemRepository.findByIdAndUserId(id, getUserId());
+    public Note toggleFavorite(Long id) {
+        Optional<Note> optionalNote = itemRepository.findByIdAndUserId(id, getUserId());
         if (optionalNote.isPresent()) {
-            Item item = optionalNote.get();
+            Note item = optionalNote.get();
             item.setIsFavorite(!item.getIsFavorite());
             return itemRepository.save(item);
         }
         return null;
     }
 
-    public List<Item> search(String query, String tagName, ItemType type) {
+    public List<Note> search(String query, String tagName) {
         if (query != null && !query.isBlank()) {
             return itemRepository.findByQueryAndUserId(query, getUserId());
         }
         if (tagName != null && !tagName.isBlank()) {
             return itemRepository.findByTagNameAndUserId(tagName, getUserId());
-        }
-        if (type != null) {
-            return itemRepository.findByTypeAndUserId(type, getUserId());
         }
         return itemRepository.findByUserIdOrderByUpdatedAtDesc(getUserId());
     }

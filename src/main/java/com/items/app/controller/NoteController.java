@@ -7,11 +7,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import com.items.app.dto.request.ItemRequest;
-import com.items.app.dto.response.ItemResponse;
-import com.items.app.model.Item;
-import com.items.app.model.Item.ItemType;
-import com.items.app.service.ItemService;
+import com.items.app.dto.request.NoteRequest;
+import com.items.app.dto.response.NoteResponse;
+import com.items.app.model.Note;
+import com.items.app.service.NoteService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -19,29 +18,29 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping("/api/items")
 @RequiredArgsConstructor
-public class ItemController {
+public class NoteController {
     
-    private final ItemService itemService;
+    private final NoteService itemService;
 
     @GetMapping("/{id}")
-    public ResponseEntity<ItemResponse> getItemById(@PathVariable Long id) {
+    public ResponseEntity<NoteResponse> getItemById(@PathVariable Long id) {
         return itemService.getItemById(id).map(item -> ResponseEntity.ok(convertToResponse(item))).orElse(ResponseEntity.notFound().build());
     }
 
     @GetMapping
-    public ResponseEntity<List<ItemResponse>> getAllItems(@RequestParam(required = false) String tag, @RequestParam(required = false) ItemType type, @RequestParam(required = false) String q) {    
-        return ResponseEntity.ok(itemService.search(q, tag, type).stream().map(this::convertToResponse).toList());
+    public ResponseEntity<List<NoteResponse>> getAllItems(@RequestParam(required = false) String tag, @RequestParam(required = false) String q) {    
+        return ResponseEntity.ok(itemService.search(q, tag).stream().map(this::convertToResponse).toList());
     }
 
     @PostMapping
-    public ResponseEntity<ItemResponse> createNote(@Valid @RequestBody ItemRequest request) {
-        Item item = itemService.createItem(request);
+    public ResponseEntity<NoteResponse> createNote(@Valid @RequestBody NoteRequest request) {
+        Note item = itemService.createItem(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(convertToResponse(item));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ItemResponse> updateNoteById(@PathVariable Long id, @Valid @RequestBody ItemRequest request) {
-        Item updateNote = itemService.updateItem(id, request);
+    public ResponseEntity<NoteResponse> updateNoteById(@PathVariable Long id, @Valid @RequestBody NoteRequest request) {
+        Note updateNote = itemService.updateItem(id, request);
         
         if (updateNote != null) {
             return ResponseEntity.ok(convertToResponse(updateNote));
@@ -56,8 +55,8 @@ public class ItemController {
     }
 
     @PutMapping("/{id}/favorite")
-    public ResponseEntity<ItemResponse> toogleFavorite(@PathVariable Long id) {
-        Item item = itemService.toggleFavorite(id);
+    public ResponseEntity<NoteResponse> toogleFavorite(@PathVariable Long id) {
+        Note item = itemService.toggleFavorite(id);
         if(item != null) {
             return ResponseEntity.ok(convertToResponse(item));
         }
@@ -65,17 +64,17 @@ public class ItemController {
     }
 
     @GetMapping("/favorites")
-    public ResponseEntity<List<ItemResponse>> getFavoriteNotes() {
-        List<Item> notes = itemService.getFavoriteItems();
-        List<ItemResponse> response = notes.stream()
+    public ResponseEntity<List<NoteResponse>> getFavoriteNotes() {
+        List<Note> notes = itemService.getFavoriteItems();
+        List<NoteResponse> response = notes.stream()
                 .map(this::convertToResponse)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(response);
     }
 
-    private ItemResponse convertToResponse(Item item) {
+    private NoteResponse convertToResponse(Note item) {
         
-           ItemResponse response = new ItemResponse();
+           NoteResponse response = new NoteResponse();
            
             response.setId(item.getId());
             response.setTitle(item.getTitle());
@@ -85,8 +84,6 @@ public class ItemController {
             response.setIsFavorite(item.getIsFavorite());
             response.setTagName(item.getTagName() != null ? item.getTagName() : null);
             response.setTagColor(item.getTagColor());
-            response.setType(item.getType());
-            response.setPriority(item.getPriority());
 
             return response;
     }
