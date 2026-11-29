@@ -1,13 +1,13 @@
 services:
   postgres:
     image: postgres:15
-    container_name: postgres
+    container_name: noteapp-postgres
     environment:
       POSTGRES_DB: ${DOCKER_DB_NAME}
       POSTGRES_USER: ${DOCKER_DB_USERNAME}
       POSTGRES_PASSWORD: ${DOCKER_DB_PASSWORD}
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -27,7 +27,7 @@ services:
       SPRING_DATASOURCE_URL: ${DOCKER_DB_URL}
       SPRING_DATASOURCE_USERNAME: ${DOCKER_DB_USERNAME}
       SPRING_DATASOURCE_PASSWORD: ${DOCKER_DB_PASSWORD}
-      JWT_SECRET_COMPOSE: ${JWT_SECRET}
+      JWT_SECRET_COMPOSE: ${JWT_SECRET:?Задайте JWT_SECRET в .env}
       JWT_LIFE_TIME_COMPOSE: ${JWT_LIFE_TIME}
     depends_on:
       postgres:

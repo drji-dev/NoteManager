@@ -40,12 +40,7 @@ public class NoteController {
 
     @PutMapping("/{id}")
     public ResponseEntity<NoteResponse> updateNoteById(@PathVariable Long id, @Valid @RequestBody NoteRequest request) {
-        Note updateNote = noteService.updateNote(id, request);
-        
-        if (updateNote != null) {
-            return ResponseEntity.ok(convertToResponse(updateNote));
-        }
-        return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(convertToResponse(noteService.updateNote(id, request)));
     }
 
     @DeleteMapping("/{id}")
@@ -54,13 +49,14 @@ public class NoteController {
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping("/favorites")
+    public ResponseEntity<List<NoteResponse>> getFavoriteNotes() {
+        return ResponseEntity.ok(noteService.getFavoriteNotes().stream().map(this::convertToResponse).toList());
+    }
+
     @PutMapping("/{id}/favorite")
-    public ResponseEntity<NoteResponse> toogleFavorite(@PathVariable Long id) {
-        Note note = noteService.toggleFavorite(id);
-        if(note != null) {
-            return ResponseEntity.ok(convertToResponse(note));
-        }
-        return ResponseEntity.notFound().build();
+    public ResponseEntity<NoteResponse> toggleFavorite(@PathVariable Long id) {
+        return ResponseEntity.ok(convertToResponse(noteService.toggleFavorite(id)));
     }
 
     private NoteResponse convertToResponse(Note note) {
@@ -73,7 +69,7 @@ public class NoteController {
             response.setCreatedAt(note.getCreatedAt());
             response.setUpdatedAt(note.getUpdatedAt());
             response.setIsFavorite(note.getIsFavorite());
-            response.setTagName(note.getTagName() != null ? note.getTagName() : null);
+            response.setTagName(note.getTagName());
             response.setTagColor(note.getTagColor());
 
             return response;

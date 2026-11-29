@@ -1,4 +1,4 @@
-# Note&TaskManager — приложение для заметок
+# NoteManager — приложение для заметок
 
 ![Java](https://img.shields.io/badge/Java-21-red)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4-brightgreen)
@@ -46,7 +46,7 @@ cd Note-Task-Manager
 
 ### Генерация JWT-ключа
 
-Секрет должен быть не короче 32 байт, иначе вход не заработает. Сгенерируйте его командой:
+Ключ должен быть не короче 32 байт, иначе вход не заработает. Сгенерируйте его командой:
 
 ```bash
 openssl rand -base64 48
@@ -61,7 +61,7 @@ openssl rand -base64 48
 1. Создайте файл `.env` в корне проекта **до** запуска:
 
 ```env
-DOCKER_DB_URL=jdbc:postgresql://postgres:5432/your_DB_name
+DOCKER_DB_URL=jdbc:postgresql://noteapp-postgres:5432/your_DB_name
 DOCKER_DB_NAME=your_DB_name
 DOCKER_DB_USERNAME=your_DB_username
 DOCKER_DB_PASSWORD=your_DB_password
@@ -70,7 +70,7 @@ JWT_SECRET=вставьте_сюда_сгенерированный_ключ
 JWT_LIFE_TIME=86400000
 ```
 
-В `DOCKER_DB_URL` хост должен быть `postgres` (имя сервиса в `docker-compose.yml`), а имя базы в конце совпадать с `DOCKER_DB_NAME`.
+В `DOCKER_DB_URL` хост должен быть `noteapp-postgres` (имя сервиса в `docker-compose.yml`), а имя базы в конце совпадать с `DOCKER_DB_NAME`.
 
 2. Соберите jar и запустите контейнеры:
 
@@ -100,7 +100,7 @@ CREATE DATABASE your_db_name OWNER your_username;
 LOCAL_DB_URL=jdbc:postgresql://localhost:5432/your_db_name
 DB_USERNAME=your_username
 DB_PASSWORD=your_password
-JWT_SECRET=вставьте_сюда_сгенерированный_секрет
+JWT_SECRET=вставьте_сюда_сгенерированный_ключ
 # 1 day in milliseconds
 JWT_LIFE_TIME=86400000
 ```

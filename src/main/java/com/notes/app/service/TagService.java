@@ -41,7 +41,7 @@ public class TagService {
     public Tag createTag(TagRequest request) {
 
         if (tagRepository.findByNameAndUserId(request.getTagName(), getUserId()).isPresent()) {
-            throw new RuntimeException("Тег с таким именем уже существует");
+            throw new ConflictException("Тег с таким именем уже существует");
         }
 
         Tag tag = new Tag();

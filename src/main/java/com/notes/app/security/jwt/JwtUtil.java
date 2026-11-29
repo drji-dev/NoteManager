@@ -18,10 +18,10 @@ import io.jsonwebtoken.security.Keys;
 @Component
 public class JwtUtil {
 
-    @Value("${spring.jwt.secret}")
+    @Value("${app.jwt.secret}")
     private String secret;
 
-    @Value("${spring.jwt.life_time}")
+    @Value("${app.jwt.life-time}")
     private int lifeTime;
 
     private SecretKey getSigningKey() {

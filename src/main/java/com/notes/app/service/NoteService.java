@@ -59,18 +59,15 @@ public class NoteService {
         Note note = noteRepository.findByIdAndUserId(noteId, getUserId())
                 .orElseThrow(() -> new NotFoundException("Note not found"));
 
-        if (request.getTagName() != null && !request.getTagName().isBlank()) {
-            try {
+        if (request.getTagName() != null) {
+            if (request.getTagName().isBlank()) {
+                note.setTagName(null);
+                note.setTagColor(null);
+            } else {
                 Tag tag = tagService.findTagByTagName(request.getTagName());
                 note.setTagName(tag.getName());
                 note.setTagColor(tag.getColor());
-            } catch (RuntimeException e) {
-                note.setTagName(null);
-                note.setTagColor(null);
             }
-        } else {
-            note.setTagName(null);
-            note.setTagColor(null);
         }
 
         note.setTitle(request.getTitle());
@@ -86,11 +83,15 @@ public class NoteService {
         noteRepository.delete(note);
     }
 
+    public List<Note> getFavoriteNotes() {
+        return noteRepository.findFavoriteNotesByUserId(getUserId());
+    }
+
     public Note toggleFavorite(Long id) {
-        Note note = (noteRepository.findByIdAndUserId(id, getUserId()))
+        Note note = noteRepository.findByIdAndUserId(id, getUserId())
                 .orElseThrow(() -> new NotFoundException("Note not found"));
-            note.setIsFavorite(!note.getIsFavorite());
-            return noteRepository.save(note);
+        note.setIsFavorite(!note.getIsFavorite());
+        return noteRepository.save(note);
     }
 
     public List<Note> search(String query, String tagName) {

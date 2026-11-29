@@ -20,6 +20,9 @@ public interface NoteRepository extends JpaRepository<Note, Long> {
     @Query("SELECT n FROM Note n WHERE n.tagName = :tagName AND n.user.id = :userId ORDER BY n.updatedAt DESC")
     List<Note> findByTagNameAndUserId(@Param("tagName") String tagName, @Param("userId") Long userId);
 
+    @Query("SELECT n FROM Note n WHERE n.isFavorite = true AND n.user.id = :userId ORDER BY n.updatedAt DESC")
+    List<Note> findFavoriteNotesByUserId(@Param("userId") Long userId);
+
     @Query("SELECT n FROM Note n WHERE n.user.id = :userId AND (LOWER(n.title) LIKE LOWER(CONCAT('%', :query, '%')) " +
             "OR LOWER(n.content) LIKE LOWER(CONCAT('%', :query, '%'))) ORDER BY n.updatedAt DESC")
     List<Note> findByQueryAndUserId(@Param("query") String query, @Param("userId") Long userId);

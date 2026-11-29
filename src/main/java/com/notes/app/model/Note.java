@@ -2,15 +2,15 @@ package com.notes.app.model;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
-import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
+
 import java.time.LocalDateTime;
 
-import org.hibernate.annotations.DynamicUpdate;
-
-@Data
+@Getter
+@Setter 
 @Entity
-@Table(name = "item")
-@DynamicUpdate
+@Table(name = "notes")
 public class Note {
 
     @Id

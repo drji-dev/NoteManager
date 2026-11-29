@@ -8,9 +8,9 @@ import org.springframework.security.core.userdetails.UserDetails;
 import com.notes.app.model.User;
 
 import lombok.AllArgsConstructor;
-import lombok.Data;
+import lombok.Getter;
 
-@Data
+@Getter
 @AllArgsConstructor
 public class UserDetailsImpl implements UserDetails {
 
