@@ -1,13 +1,17 @@
 package com.notes.app.model;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Getter
-@Setter 
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
 @Entity
-@Table(name = "tags", uniqueConstraints = @UniqueConstraint(columnNames = {"name", "user_id"}))
+@Table(name = "tags", uniqueConstraints = @UniqueConstraint(columnNames = { "name", "user_id" }))
 public class Tag {
 
     @Id

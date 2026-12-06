@@ -4,11 +4,13 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import com.notes.app.dto.request.TagRequest;
 import com.notes.app.dto.response.TagResponse;
 import com.notes.app.model.Tag;
+import com.notes.app.security.services.UserDetailsImpl;
 import com.notes.app.service.TagService;
 
 import jakarta.validation.Valid;
@@ -20,7 +22,7 @@ import lombok.RequiredArgsConstructor;
 public class TagController {
 
     private final TagService tagService;
-    
+
     @GetMapping("/{id}")
     public ResponseEntity<TagResponse> getTagById(@PathVariable Long id) {
         Tag tag = tagService.getTagById(id);
@@ -33,8 +35,9 @@ public class TagController {
     }
 
     @PostMapping()
-    public ResponseEntity<TagResponse> createTag(@Valid @RequestBody TagRequest request) {
-        Tag tag = tagService.createTag(request);
+    public ResponseEntity<TagResponse> createTag(@Valid @RequestBody TagRequest request,
+            @AuthenticationPrincipal UserDetailsImpl userDetailsImpl) {
+        Tag tag = tagService.createTag(request, userDetailsImpl.getId());
         return ResponseEntity.status(HttpStatus.CREATED).body(convertToResponse(tag));
     }
 
@@ -50,7 +53,7 @@ public class TagController {
     }
 
     private TagResponse convertToResponse(Tag tag) {
-        
+
         TagResponse response = new TagResponse();
         response.setId(tag.getId());
         response.setColor(tag.getColor());

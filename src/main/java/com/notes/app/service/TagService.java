@@ -38,15 +38,15 @@ public class TagService {
         return tagRepository.findAllByUserId(getUserId());
     }
 
-    public Tag createTag(TagRequest request) {
+    public Tag createTag(TagRequest request, Long userId) {
 
-        if (tagRepository.findByNameAndUserId(request.getTagName(), getUserId()).isPresent()) {
+        if (tagRepository.findByNameAndUserId(request.getTagName(), userId).isPresent()) {
             throw new ConflictException("Тег с таким именем уже существует");
         }
 
         Tag tag = new Tag();
 
-        User user = userRepository.findById(getUserId())
+        User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User not found"));
 
         tag.setName(request.getTagName());
@@ -70,15 +70,15 @@ public class TagService {
         if (request.getTagName() != null && !request.getTagName().equals(tag.getName())) {
 
             if (tagRepository.findByNameAndUserId(newName, getUserId()).isPresent()) {
-                    throw new ConflictException("Tag with name '" + newName + "' already exists");
+                throw new ConflictException("Tag with name '" + newName + "' already exists");
             }
 
             tag.setName(newName);
         }
 
         if (request.getColor() != null) {
-                tag.setColor(request.getColor());
-            }
+            tag.setColor(request.getColor());
+        }
         return tagRepository.save(tag);
     }
 
