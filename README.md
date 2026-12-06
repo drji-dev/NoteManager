@@ -70,7 +70,7 @@ JWT_SECRET=вставьте_сюда_сгенерированный_ключ
 JWT_LIFE_TIME=86400000
 ```
 
-В `DOCKER_DB_URL` хост должен быть `noteapp-postgres` (имя сервиса в `docker-compose.yml`), а имя базы в конце совпадать с `DOCKER_DB_NAME`.
+В `DOCKER_DB_URL` хост должен быть `noteapp-postgres` (имя контейнера в `docker-compose.yml`), а имя базы в конце совпадать с `DOCKER_DB_NAME`.
 
 2. Соберите jar и запустите контейнеры:
 

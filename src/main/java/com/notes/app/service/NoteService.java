@@ -40,11 +40,7 @@ public class NoteService {
         User user = userRepository.findById(getUserId())
                 .orElseThrow(() -> new NotFoundException("User not found"));
 
-        if (request.getTagName() != null && !request.getTagName().isBlank()) {
-            Tag tag = tagService.findTagByTagName(request.getTagName());
-            note.setTagName(tag.getName());
-            note.setTagColor(tag.getColor());
-        }
+        applyTag(note, request);
 
         note.setUser(user);
         note.setTitle(request.getTitle());
@@ -59,16 +55,7 @@ public class NoteService {
         Note note = noteRepository.findByIdAndUserId(noteId, getUserId())
                 .orElseThrow(() -> new NotFoundException("Note not found"));
 
-        if (request.getTagName() != null) {
-            if (request.getTagName().isBlank()) {
-                note.setTagName(null);
-                note.setTagColor(null);
-            } else {
-                Tag tag = tagService.findTagByTagName(request.getTagName());
-                note.setTagName(tag.getName());
-                note.setTagColor(tag.getColor());
-            }
-        }
+        applyTag(note, request);
 
         note.setTitle(request.getTitle());
         note.setContent(request.getContent());
@@ -108,5 +95,23 @@ public class NoteService {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         UserDetailsImpl userDetails = (UserDetailsImpl) auth.getPrincipal();
         return userDetails.getId();
+    }
+
+    private void applyTag(Note note, NoteRequest request) {
+        String name = request.getTagName();
+        if (name == null) {
+            return;
+        }
+        if (name.isBlank()) {
+            note.setTagName(null);
+            note.setTagColor(null);
+        } else if (request.getTagColor() != null) {
+            note.setTagName(name);
+            note.setTagColor(request.getTagColor());
+        } else if (!name.equals(note.getTagName())){
+            Tag tag = tagService.findTagByTagName(request.getTagName());
+            note.setTagName(tag.getName());
+            note.setTagColor(tag.getColor());
+        }
     }
 }
