@@ -18,6 +18,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.notes.app.dto.request.TagRequest;
 import com.notes.app.exception.ConflictException;
+import com.notes.app.exception.NotFoundException;
 import com.notes.app.model.Tag;
 import com.notes.app.model.User;
 import com.notes.app.repository.TagRepository;
@@ -68,5 +69,29 @@ public class TagServiceTest {
         assertEquals(tagName, result.getName());
         assertEquals(user, result.getUser());
         verify(tagRepository, times(1)).save(any(Tag.class));
+    }
+
+    @Test
+    void deleteTagById_whenTagNotFound_throwsNotFoundException() {
+
+        Long userId = 1L;
+        Long tagId = 1L;
+
+        when(tagRepository.findByIdAndUserId(tagId, userId)).thenReturn(Optional.empty());
+
+        assertThrows(NotFoundException.class, () -> tagService.deleteTagById(tagId, userId));
+    }
+
+    @Test
+    void deleteTagById_whenTagExists_deletesTag() {
+
+        Long userId = 1L;
+        Long tagId = 1L;
+        Tag tag = new Tag(tagId, "Работа", null, null);
+
+        when(tagRepository.findByIdAndUserId(tagId, userId)).thenReturn(Optional.of(tag));
+
+        tagService.deleteTagById(tagId, userId);
+        verify(tagRepository, times(1)).delete(tag);
     }
 }

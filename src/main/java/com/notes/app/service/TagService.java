@@ -2,8 +2,6 @@ package com.notes.app.service;
 
 import java.util.List;
 
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,7 +12,6 @@ import com.notes.app.model.Tag;
 import com.notes.app.model.User;
 import com.notes.app.repository.TagRepository;
 import com.notes.app.repository.UserRepository;
-import com.notes.app.security.services.UserDetailsImpl;
 
 import lombok.RequiredArgsConstructor;
 
@@ -29,13 +26,13 @@ public class TagService {
 
     private static final String DEFAULT_COLOR = "#FFFFFF";
 
-    public Tag getTagById(Long id) {
-        return (tagRepository.findByIdAndUserId(id, getUserId()))
+    public Tag getTagById(Long id, Long userId) {
+        return (tagRepository.findByIdAndUserId(id, userId))
                 .orElseThrow(() -> new NotFoundException("Tag not found"));
     }
 
-    public List<Tag> getAllTags() {
-        return tagRepository.findAllByUserId(getUserId());
+    public List<Tag> getAllTags(Long userId) {
+        return tagRepository.findAllByUserId(userId);
     }
 
     public Tag createTag(TagRequest request, Long userId) {
@@ -61,15 +58,15 @@ public class TagService {
         return tagRepository.save(tag);
     }
 
-    public Tag updateTagById(Long tagId, TagRequest request) {
+    public Tag updateTagById(Long tagId, TagRequest request, Long userId) {
 
-        Tag tag = tagRepository.findByIdAndUserId(tagId, getUserId())
+        Tag tag = tagRepository.findByIdAndUserId(tagId, userId)
                 .orElseThrow(() -> new NotFoundException("Tag not found"));
 
         String newName = request.getTagName();
         if (request.getTagName() != null && !request.getTagName().equals(tag.getName())) {
 
-            if (tagRepository.findByNameAndUserId(newName, getUserId()).isPresent()) {
+            if (tagRepository.findByNameAndUserId(newName, userId).isPresent()) {
                 throw new ConflictException("Tag with name '" + newName + "' already exists");
             }
 
@@ -82,20 +79,14 @@ public class TagService {
         return tagRepository.save(tag);
     }
 
-    public void deleteTagById(Long id) {
-        Tag tag = tagRepository.findByIdAndUserId(id, getUserId())
+    public void deleteTagById(Long id, Long userId) {
+        Tag tag = tagRepository.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> new NotFoundException("Tag not found"));
         tagRepository.delete(tag);
     }
 
-    public Tag findTagByTagName(String tagName) {
-        return tagRepository.findByNameAndUserId(tagName, getUserId())
+    public Tag findTagByTagName(String tagName, Long userId) {
+        return tagRepository.findByNameAndUserId(tagName, userId)
                 .orElseThrow(() -> new NotFoundException("Tag not found"));
-    }
-
-    private Long getUserId() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        UserDetailsImpl userDetails = (UserDetailsImpl) auth.getPrincipal();
-        return userDetails.getId();
     }
 }

@@ -1,7 +1,5 @@
 package com.notes.app.service;
 
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
@@ -13,7 +11,6 @@ import com.notes.app.model.Tag;
 import com.notes.app.model.User;
 import com.notes.app.repository.NoteRepository;
 import com.notes.app.repository.UserRepository;
-import com.notes.app.security.services.UserDetailsImpl;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -29,18 +26,18 @@ public class NoteService {
 
     private final TagService tagService;
 
-    public Note getNoteById(Long id) {
-        return noteRepository.findByIdAndUserId(id, getUserId())
+    public Note getNoteById(Long id, Long userId) {
+        return noteRepository.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> new NotFoundException("Note not found"));
     }
 
-    public Note createNote(NoteRequest request) {
+    public Note createNote(NoteRequest request, Long userId) {
 
         Note note = new Note();
-        User user = userRepository.findById(getUserId())
+        User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NotFoundException("User not found"));
 
-        applyTag(note, request);
+        applyTag(note, request, userId);
 
         note.setUser(user);
         note.setTitle(request.getTitle());
@@ -51,11 +48,11 @@ public class NoteService {
         return noteRepository.save(note);
     }
 
-    public Note updateNote(Long noteId, NoteRequest request) {
-        Note note = noteRepository.findByIdAndUserId(noteId, getUserId())
+    public Note updateNote(Long noteId, NoteRequest request, Long userId) {
+        Note note = noteRepository.findByIdAndUserId(noteId, userId)
                 .orElseThrow(() -> new NotFoundException("Note not found"));
 
-        applyTag(note, request);
+        applyTag(note, request, userId);
 
         note.setTitle(request.getTitle());
         note.setContent(request.getContent());
@@ -64,40 +61,34 @@ public class NoteService {
         return noteRepository.save(note);
     }
 
-    public void deleteNote(Long id) {
-        Note note = noteRepository.findByIdAndUserId(id, getUserId())
+    public void deleteNote(Long id, Long userId) {
+        Note note = noteRepository.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> new NotFoundException("Note not found"));
         noteRepository.delete(note);
     }
 
-    public List<Note> getFavoriteNotes() {
-        return noteRepository.findFavoriteNotesByUserId(getUserId());
+    public List<Note> getFavoriteNotes(Long userId) {
+        return noteRepository.findFavoriteNotesByUserId(userId);
     }
 
-    public Note toggleFavorite(Long id) {
-        Note note = noteRepository.findByIdAndUserId(id, getUserId())
+    public Note toggleFavorite(Long id, Long userId) {
+        Note note = noteRepository.findByIdAndUserId(id, userId)
                 .orElseThrow(() -> new NotFoundException("Note not found"));
         note.setIsFavorite(!note.getIsFavorite());
         return noteRepository.save(note);
     }
 
-    public List<Note> search(String query, String tagName) {
+    public List<Note> search(String query, String tagName, Long userId) {
         if (query != null && !query.isBlank()) {
-            return noteRepository.findByQueryAndUserId(query, getUserId());
+            return noteRepository.findByQueryAndUserId(query, userId);
         }
         if (tagName != null && !tagName.isBlank()) {
-            return noteRepository.findByTagNameAndUserId(tagName, getUserId());
+            return noteRepository.findByTagNameAndUserId(tagName, userId);
         }
-        return noteRepository.findByUserIdOrderByUpdatedAtDesc(getUserId());
+        return noteRepository.findByUserIdOrderByUpdatedAtDesc(userId);
     }
 
-    private Long getUserId() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        UserDetailsImpl userDetails = (UserDetailsImpl) auth.getPrincipal();
-        return userDetails.getId();
-    }
-
-    private void applyTag(Note note, NoteRequest request) {
+    private void applyTag(Note note, NoteRequest request, Long userId) {
         String name = request.getTagName();
         if (name == null) {
             return;
@@ -108,8 +99,8 @@ public class NoteService {
         } else if (request.getTagColor() != null) {
             note.setTagName(name);
             note.setTagColor(request.getTagColor());
-        } else if (!name.equals(note.getTagName())){
-            Tag tag = tagService.findTagByTagName(request.getTagName());
+        } else if (!name.equals(note.getTagName())) {
+            Tag tag = tagService.findTagByTagName(request.getTagName(), userId);
             note.setTagName(tag.getName());
             note.setTagColor(tag.getColor());
         }

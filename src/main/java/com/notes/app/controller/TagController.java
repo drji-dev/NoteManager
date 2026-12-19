@@ -24,14 +24,16 @@ public class TagController {
     private final TagService tagService;
 
     @GetMapping("/{id}")
-    public ResponseEntity<TagResponse> getTagById(@PathVariable Long id) {
-        Tag tag = tagService.getTagById(id);
+    public ResponseEntity<TagResponse> getTagById(@PathVariable Long id,
+            @AuthenticationPrincipal UserDetailsImpl userDetailsImpl) {
+        Tag tag = tagService.getTagById(id, userDetailsImpl.getId());
         return ResponseEntity.ok(convertToResponse(tag));
     }
 
     @GetMapping
-    public ResponseEntity<List<TagResponse>> getAllTag() {
-        return ResponseEntity.ok(tagService.getAllTags().stream().map(this::convertToResponse).toList());
+    public ResponseEntity<List<TagResponse>> getAllTag(@AuthenticationPrincipal UserDetailsImpl userDetailsImpl) {
+        return ResponseEntity
+                .ok(tagService.getAllTags(userDetailsImpl.getId()).stream().map(this::convertToResponse).toList());
     }
 
     @PostMapping()
@@ -42,13 +44,15 @@ public class TagController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<TagResponse> updateTagById(@PathVariable Long id, @Valid @RequestBody TagRequest request) {
-        return ResponseEntity.ok(convertToResponse(tagService.updateTagById(id, request)));
+    public ResponseEntity<TagResponse> updateTagById(@PathVariable Long id, @Valid @RequestBody TagRequest request,
+            @AuthenticationPrincipal UserDetailsImpl userDetailsImpl) {
+        return ResponseEntity.ok(convertToResponse(tagService.updateTagById(id, request, userDetailsImpl.getId())));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteTagById(@PathVariable Long id) {
-        tagService.deleteTagById(id);
+    public ResponseEntity<Void> deleteTagById(@PathVariable Long id,
+            @AuthenticationPrincipal UserDetailsImpl userDetailsImpl) {
+        tagService.deleteTagById(id, userDetailsImpl.getId());
         return ResponseEntity.noContent().build();
     }
 
